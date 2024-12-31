@@ -1,0 +1,6 @@
+@jw_refresh_tokens_api_HostAddress = http://localhost:5064
+
+GET {{jw_refresh_tokens_api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
