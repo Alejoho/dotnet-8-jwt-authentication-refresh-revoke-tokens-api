@@ -1,22 +1,19 @@
-using System.Text.Json.Serialization;
 using jw_refresh_tokens_api.Authorization;
 using jw_refresh_tokens_api.Entities;
 using jw_refresh_tokens_api.Helpers;
 using jw_refresh_tokens_api.Services;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
-
-#region swigger
-  builder.Services.AddEndpointsApiExplorer();
-  builder.Services.AddSwaggerGen();
+#region swagger
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 #endregion
 
 // add services to DI container
 {
     var services = builder.Services;
-    var env = builder.Environment;
 
     services.AddDbContext<DataContext>();
     services.AddCors();
@@ -35,19 +32,20 @@ var app = builder.Build();
 
 #region snippet 1
 
-  // Configure the HTTP request pipeline.
-  if (app.Environment.IsDevelopment())
-  {
-      app.UseSwagger();
-      app.UseSwaggerUI();
-  }
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+    app.MapScalarApiReference("");
+}
 
 #endregion
 
 // add hardcoded test user to db on startup
 using (var scope = app.Services.CreateScope())
 {
-    var context = scope.ServiceProvider.GetRequiredService<DataContext>();    
+    var context = scope.ServiceProvider.GetRequiredService<DataContext>();
     var testUser = new User
     {
         FirstName = "Test",
@@ -57,10 +55,9 @@ using (var scope = app.Services.CreateScope())
     };
 
     Console.WriteLine(testUser);
-    
+
     context.Users.Add(testUser);
     context.SaveChanges();
-
 }
 
 // configure HTTP request pipeline
@@ -81,4 +78,4 @@ using (var scope = app.Services.CreateScope())
     app.MapControllers();
 }
 
-app.Run("http://localhost:4000");
+app.Run();
