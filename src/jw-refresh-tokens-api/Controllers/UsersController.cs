@@ -1,9 +1,9 @@
 namespace jw_refresh_tokens_api.Controllers;
 
-using Microsoft.AspNetCore.Mvc;
 using jw_refresh_tokens_api.Authorization;
 using jw_refresh_tokens_api.Models.Users;
 using jw_refresh_tokens_api.Services;
+using Microsoft.AspNetCore.Mvc;
 
 [Authorize]
 [ApiController]
@@ -21,18 +21,19 @@ public class UsersController : ControllerBase
     [HttpPost("authenticate")]
     public IActionResult Authenticate(AuthenticateRequest model)
     {
-        var response = _userService.Authenticate(model, ipAddress());
-        setTokenCookie(response.RefreshToken);
+        var response = _userService.Authenticate(model, IpAddress());
+        SetTokenCookie(response.RefreshToken);
         return Ok(response);
     }
 
+    // TODO: I think if I call this enpoint without a refresh-token it will throw an error
     [AllowAnonymous]
     [HttpPost("refresh-token")]
     public IActionResult RefreshToken()
     {
         var refreshToken = Request.Cookies["refreshToken"];
-        var response = _userService.RefreshToken(refreshToken, ipAddress());
-        setTokenCookie(response.RefreshToken);
+        var response = _userService.RefreshToken(refreshToken, IpAddress());
+        SetTokenCookie(response.RefreshToken);
         return Ok(response);
     }
 
@@ -45,7 +46,7 @@ public class UsersController : ControllerBase
         if (string.IsNullOrEmpty(token))
             return BadRequest(new { message = "Token is required" });
 
-        _userService.RevokeToken(token, ipAddress());
+        _userService.RevokeToken(token, IpAddress());
         return Ok(new { message = "Token revoked" });
     }
 
@@ -72,7 +73,7 @@ public class UsersController : ControllerBase
 
     // helper methods
 
-    private void setTokenCookie(string token)
+    private void SetTokenCookie(string token)
     {
         // append cookie with refresh token to the http response
         var cookieOptions = new CookieOptions
@@ -83,7 +84,7 @@ public class UsersController : ControllerBase
         Response.Cookies.Append("refreshToken", token, cookieOptions);
     }
 
-    private string ipAddress()
+    private string IpAddress()
     {
         // get source ip address for the current request
         if (Request.Headers.ContainsKey("X-Forwarded-For"))

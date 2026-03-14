@@ -1,13 +1,13 @@
 namespace jw_refresh_tokens_api.Authorization;
 
+using jw_refresh_tokens_api.Entities;
+using jw_refresh_tokens_api.Helpers;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using jw_refresh_tokens_api.Entities;
-using jw_refresh_tokens_api.Helpers;
 
 public interface IJwtUtils
 {
@@ -80,7 +80,7 @@ public class JwtUtils : IJwtUtils
     {
         var refreshToken = new RefreshToken
         {
-            Token = getUniqueToken(),
+            Token = GetUniqueToken(),
             // token is valid for 7 days
             Expires = DateTime.UtcNow.AddDays(7),
             Created = DateTime.UtcNow,
@@ -89,7 +89,7 @@ public class JwtUtils : IJwtUtils
 
         return refreshToken;
 
-        string getUniqueToken()
+        string GetUniqueToken()
         {
             // token is a cryptographically strong random sequence of values
             var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
@@ -97,8 +97,8 @@ public class JwtUtils : IJwtUtils
             var tokenIsUnique = !_context.Users.Any(u => u.RefreshTokens.Any(t => t.Token == token));
 
             if (!tokenIsUnique)
-                return getUniqueToken();
-            
+                return GetUniqueToken();
+
             return token;
         }
     }

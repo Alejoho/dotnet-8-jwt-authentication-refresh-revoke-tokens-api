@@ -2,6 +2,7 @@ using jw_refresh_tokens_api.Authorization;
 using jw_refresh_tokens_api.Entities;
 using jw_refresh_tokens_api.Helpers;
 using jw_refresh_tokens_api.Services;
+using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
