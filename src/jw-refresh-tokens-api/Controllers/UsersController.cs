@@ -19,29 +19,28 @@ public class UsersController : ControllerBase
 
     [AllowAnonymous]
     [HttpPost("authenticate")]
-    public IActionResult Authenticate(AuthenticateRequest model)
+    public IActionResult Authenticate([FromBody] AuthenticateRequest model)
     {
         var response = _userService.Authenticate(model, IpAddress());
         SetTokenCookie(response.RefreshToken);
         return Ok(response);
     }
 
-    // TODO: I think if I call this enpoint without a refresh-token it will throw an error
-    [AllowAnonymous]
     [HttpPost("refresh-token")]
     public IActionResult RefreshToken()
     {
         var refreshToken = Request.Cookies["refreshToken"];
+
         var response = _userService.RefreshToken(refreshToken, IpAddress());
         SetTokenCookie(response.RefreshToken);
         return Ok(response);
     }
 
     [HttpPost("revoke-token")]
-    public IActionResult RevokeToken(RevokeTokenRequest model)
+    public IActionResult RevokeToken([FromBody] RevokeTokenRequest? model)
     {
         // accept refresh token in request body or cookie
-        var token = model.Token ?? Request.Cookies["refreshToken"];
+        var token = model?.Token ?? Request.Cookies["refreshToken"];
 
         if (string.IsNullOrEmpty(token))
             return BadRequest(new { message = "Token is required" });

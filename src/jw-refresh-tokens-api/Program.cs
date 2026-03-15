@@ -38,7 +38,10 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-    app.MapScalarApiReference("");
+    app.MapScalarApiReference("", opts =>
+    {
+        opts.WithOpenApiRoutePattern("https://localhost:7195/swagger/v1/swagger.json");
+    });
 }
 
 #endregion

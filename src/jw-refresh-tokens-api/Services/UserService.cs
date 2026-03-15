@@ -31,6 +31,10 @@ public class UserService : IUserService
         if (user == null || !BCrypt.Verify(model.Password, user.PasswordHash))
             throw new AppException("Username or password is incorrect");
 
+        // Check if the user is already logged in
+        if (user.RefreshTokens.Any(t => t.IsActive is true))
+            throw new AppException("User already logged in");
+
         // authentication successful so generate jwt and refresh tokens
         var jwtToken = _jwtUtils.GenerateJwtToken(user);
 
@@ -53,15 +57,13 @@ public class UserService : IUserService
         var user = GetUserByRefreshToken(token);
         var refreshToken = user.RefreshTokens.Single(x => x.Token == token);
 
-        // TODO: Here you revoke all descendant tokens but the last one
-        // and the method shouldn't continue, because this is a not trustable
-        // refresh token and a new one shouldn't be given to the user.
         if (refreshToken.IsRevoked)
         {
             // revoke all descendant tokens in case this token has been compromised
             RevokeDescendantRefreshTokens(refreshToken, user, ipAddress, $"Attempted reuse of revoked ancestor token: {token}");
             _context.Update(user);
             _context.SaveChanges();
+            throw new AppException("Invalid token");
         }
 
         if (!refreshToken.IsActive)

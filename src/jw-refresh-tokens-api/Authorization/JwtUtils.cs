@@ -9,13 +9,6 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
-public interface IJwtUtils
-{
-    public string GenerateJwtToken(User user);
-    public int? ValidateJwtToken(string token);
-    public RefreshToken GenerateRefreshToken(string ipAddress);
-}
-
 public class JwtUtils : IJwtUtils
 {
     private DataContext _context;
@@ -44,7 +37,7 @@ public class JwtUtils : IJwtUtils
         return tokenHandler.WriteToken(token);
     }
 
-    public int? ValidateJwtToken(string token)
+    public int? ValidateJwtToken(string token, bool validateLifetime = true)
     {
         if (token == null)
             return null;
@@ -59,6 +52,7 @@ public class JwtUtils : IJwtUtils
                 IssuerSigningKey = new SymmetricSecurityKey(key),
                 ValidateIssuer = false,
                 ValidateAudience = false,
+                ValidateLifetime = validateLifetime,
                 // set clockskew to zero so tokens expire exactly at token expiration time (instead of 5 minutes later)
                 ClockSkew = TimeSpan.Zero
             }, out SecurityToken validatedToken);

@@ -1,8 +1,8 @@
 namespace jw_refresh_tokens_api.Authorization;
 
-using Microsoft.Extensions.Options;
 using jw_refresh_tokens_api.Helpers;
 using jw_refresh_tokens_api.Services;
+using Microsoft.Extensions.Options;
 
 public class JwtMiddleware
 {
@@ -18,7 +18,17 @@ public class JwtMiddleware
     public async Task Invoke(HttpContext context, IUserService userService, IJwtUtils jwtUtils)
     {
         var token = context.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").Last();
-        var userId = jwtUtils.ValidateJwtToken(token);
+        int? userId;
+
+        if (context.Request.Path == "/users/refresh-token")
+        {
+            userId = jwtUtils.ValidateJwtToken(token!, validateLifetime: false);
+        }
+        else
+        {
+            userId = jwtUtils.ValidateJwtToken(token!);
+        }
+
         if (userId != null)
         {
             // attach user to context on successful jwt validation
